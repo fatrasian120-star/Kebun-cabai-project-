@@ -14,7 +14,19 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: unzip -q kebun-github.zip
+      - name: Siapkan proyek
+        run: |
+          if [ ! -f render.mjs ]; then
+            Z=$(find . -iname 'kebun*.zip' -not -path './.git/*' | head -n1)
+            if [ -n "$Z" ]; then unzip -qo "$Z" -d _x; fi
+            R=$(find . -name render.mjs -not -path './.git/*' | head -n1)
+            if [ -n "$R" ]; then cp -a "$(dirname "$R")/." .; fi
+          fi
+          if [ ! -f render.mjs ] || [ ! -f web/kebun.js ] || [ ! -f mix.m4a ]; then
+            echo "::error::Isi proyek tidak ditemukan. Upload kebun-github.zip ke halaman utama repo."
+            echo "File yang ada di repo:"; find . -maxdepth 3 -not -path './.git*'
+            exit 1
+          fi
       - run: npm i
       - run: npx playwright install --with-deps chromium
       # --limit besar supaya tiap mesin menyelesaikan seluruh bagiannya
@@ -33,7 +45,20 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: unzip -q kebun-github.zip && npm i
+      - name: Siapkan proyek
+        run: |
+          if [ ! -f render.mjs ]; then
+            Z=$(find . -iname 'kebun*.zip' -not -path './.git/*' | head -n1)
+            if [ -n "$Z" ]; then unzip -qo "$Z" -d _x; fi
+            R=$(find . -name render.mjs -not -path './.git/*' | head -n1)
+            if [ -n "$R" ]; then cp -a "$(dirname "$R")/." .; fi
+          fi
+          if [ ! -f render.mjs ] || [ ! -f web/kebun.js ] || [ ! -f mix.m4a ]; then
+            echo "::error::Isi proyek tidak ditemukan. Upload kebun-github.zip ke halaman utama repo."
+            echo "File yang ada di repo:"; find . -maxdepth 3 -not -path './.git*'
+            exit 1
+          fi
+      - run: npm i
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - uses: actions/download-artifact@v4
         with:
